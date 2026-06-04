@@ -825,6 +825,9 @@ require('lazy').setup({
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
         automatic_installation = false,
+        -- automatic_enable = {
+        --   exclude = { 'intelephense' },
+        -- },
         handlers = {
           function(server_name)
             local server = servers[server_name] or {}
@@ -865,11 +868,11 @@ require('lazy').setup({
 
       -- Native mago language server (LSP over stdio).
       -- NOTE: requires a local build of mago that includes the `language-server`
-      -- subcommand. The WinGet build (1.29.0) does NOT have it. Build it with
+      -- subcommand. Build it with
       -- `just build` (cargo build --release) in your mago checkout, which produces the exe below.
       -- The server also refuses to start unless MAGO_EXPERIMENTAL_SERVER=1 is set.
       vim.lsp.config('mago', {
-        cmd = { 'C:/Users/braxt/OneDrive/Documents/Rust/mago/target/release/mago.exe', 'language-server' },
+        cmd = { vim.fn.expand '~/mago/target/release/mago', 'language-server' },
         cmd_env = { MAGO_EXPERIMENTAL_SERVER = '1' },
         filetypes = { 'php' },
         root_markers = { 'mago.toml', 'composer.json', '.git' },

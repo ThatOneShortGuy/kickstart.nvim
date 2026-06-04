@@ -862,6 +862,21 @@ require('lazy').setup({
       })
 
       vim.lsp.enable 'psalm'
+
+      -- Native mago language server (LSP over stdio).
+      -- NOTE: requires a local build of mago that includes the `language-server`
+      -- subcommand. The WinGet build (1.29.0) does NOT have it. Build it with
+      -- `just build` (cargo build --release) in your mago checkout, which produces the exe below.
+      -- The server also refuses to start unless MAGO_EXPERIMENTAL_SERVER=1 is set.
+      vim.lsp.config('mago', {
+        cmd = { 'C:/Users/braxt/OneDrive/Documents/Rust/mago/target/release/mago.exe', 'language-server' },
+        cmd_env = { MAGO_EXPERIMENTAL_SERVER = '1' },
+        filetypes = { 'php' },
+        root_markers = { 'mago.toml', 'composer.json', '.git' },
+        capabilities = capabilities,
+      })
+
+      vim.lsp.enable 'mago'
     end,
   },
 
@@ -1541,6 +1556,10 @@ require('lazy').setup({
   {
     'ThatOneShortGuy/mago.nvim',
     branch = 'test/all',
+    -- Disabled: superseded by the native `mago language-server` LSP configured above.
+    -- Re-enable if you want the plugin's `guard` checker (the native LSP only does
+    -- analyzer + linter + formatter, not guard).
+    enabled = false,
     -- dir = '~/mago.nvim',
     -- name = 'mago.nvim',
     ft = 'php', -- Load only for PHP files

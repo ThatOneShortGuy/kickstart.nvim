@@ -578,6 +578,19 @@ require('lazy').setup({
       'saghen/blink.cmp',
     },
     config = function()
+      local default = vim.lsp.handlers['textDocument/publishDiagnostics']
+
+      vim.lsp.handlers['textDocument/publishDiagnostics'] = function(err, result, ctx, config)
+        if result and result.diagnostics then
+          for _, diagnostic in ipairs(result.diagnostics) do
+            if diagnostic.tags ~= nil and type(diagnostic.tags) ~= 'table' then
+              diagnostic.tags = nil
+            end
+          end
+        end
+
+        return default(err, result, ctx, config)
+      end
       -- Brief aside: **What is LSP?**
       --
       -- LSP is an initialism you've probably heard, but might not understand what it is.

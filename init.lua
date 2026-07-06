@@ -837,7 +837,7 @@ require('lazy').setup({
 
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
-        automatic_installation = false,
+        automatic_installation = true,
         -- automatic_enable = {
         --   exclude = { 'intelephense' },
         -- },
@@ -1135,26 +1135,53 @@ require('lazy').setup({
   },
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
+    -- The `main` branch is the actively-maintained rewrite required for Neovim 0.11+/0.12.
+    -- The old `master` branch is frozen and does NOT support Neovim 0.12 (its query
+    -- directive handlers crash with "attempt to call method 'range' (a nil value)"
+    -- because `match[capture_id]` became a list of nodes rather than a single node).
+    branch = 'main',
+    lazy = false, -- nvim-treesitter (main) does not support lazy-loading
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-    opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
-      -- Autoinstall languages that are not installed
-      auto_install = true,
-      highlight = {
-        enable = true,
-        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-        --  If you are experiencing weird indenting issues, add the language to
-        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-        additional_vim_regex_highlighting = { 'ruby' },
-      },
-      indent = { enable = true, disable = { 'ruby' } },
-    },
+    config = function()
+      require('nvim-treesitter').setup {}
+
+      -- Parsers we always want available (async install; no-op if already present).
+      local ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'rust' }
+      require('nvim-treesitter').install(ensure_installed)
+
+      -- On `main`, highlighting/indent are NOT modules you toggle in `opts` — you start
+      -- them per-buffer. Do that on FileType (and auto-install missing parsers on demand,
+      -- replacing the old `auto_install = true`).
+      vim.api.nvim_create_autocmd('FileType', {
+        group = vim.api.nvim_create_augroup('kickstart-treesitter', { clear = true }),
+        callback = function(args)
+          local buf = args.buf
+          local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+          if not lang then
+            return
+          end
+
+          local function start()
+            pcall(vim.treesitter.start, buf, lang) -- highlighting
+            -- Experimental treesitter-based indentation
+            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+
+          local ok, available = pcall(vim.treesitter.language.add, lang)
+          if ok and available then
+            start()
+          elseif vim.list_contains(require('nvim-treesitter').get_available(), lang) then
+            require('nvim-treesitter').install({ lang }):await(function()
+              vim.schedule(start)
+            end)
+          end
+        end,
+      })
+    end,
     -- There are additional nvim-treesitter modules that you can use to interact
     -- with nvim-treesitter. You should go explore a few and see what interests you:
     --
-    --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
     --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
     --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
   },

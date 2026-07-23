@@ -877,7 +877,7 @@ require('lazy').setup({
         capabilities = capabilities,
       })
 
-      vim.lsp.enable 'psalm'
+      vim.lsp.disable 'psalm'
 
       -- Native mago language server (LSP over stdio).
       -- NOTE: requires a local build of mago that includes the `language-server`
@@ -936,6 +936,7 @@ require('lazy').setup({
       end,
       formatters_by_ft = {
         lua = { 'stylua' },
+        sql = { 'pg_format' },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },
         --

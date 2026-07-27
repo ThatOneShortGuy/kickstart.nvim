@@ -877,7 +877,7 @@ require('lazy').setup({
         capabilities = capabilities,
       })
 
-      vim.lsp.disable 'psalm'
+      -- vim.lsp.enable 'psalm'
 
       -- Native mago language server (LSP over stdio).
       -- NOTE: requires a local build of mago that includes the `language-server`

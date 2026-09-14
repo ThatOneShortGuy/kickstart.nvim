@@ -771,25 +771,25 @@ require('lazy').setup({
       local servers = {
         clangd = {},
         -- gopls = {},
-        pyright = {},
-        pylsp = {
-          pylsp = {
-            plugins = {
-              pycodestyle = {
-                ignore = { 'W391', 'E501', 'E231' },
-                maxLineLength = 150,
-              },
-              flake8 = {
-                ignore = { 'E501', 'E231' },
-                maxLineLength = 150,
-              },
-              black = { enabled = true },
-              autopep8 = { enabled = false },
-              mccabe = { enabled = false },
-              pyflakes = { enabled = false },
-            },
-          },
-        },
+        -- pyright = {},
+        -- pylsp = {
+        --   pylsp = {
+        --     plugins = {
+        --       pycodestyle = {
+        --         ignore = { 'W391', 'E501', 'E231' },
+        --         maxLineLength = 150,
+        --       },
+        --       flake8 = {
+        --         ignore = { 'E501', 'E231' },
+        --         maxLineLength = 150,
+        --       },
+        --       black = { enabled = true },
+        --       autopep8 = { enabled = false },
+        --       mccabe = { enabled = false },
+        --       pyflakes = { enabled = false },
+        --     },
+        --   },
+        -- },
         rust_analyzer = {},
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
         --

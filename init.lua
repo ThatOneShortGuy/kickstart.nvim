@@ -93,6 +93,14 @@ vim.g.maplocalleader = ' '
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = true
 
+-- Disable the legacy python3 provider (only needed for old :python3 remote plugins).
+-- pynvim is not installed, and `exepath('python3')` resolves to the extensionless
+-- pyenv-win shim (a /bin/sh script) which Windows cannot execute. The resulting
+-- spawn error was raised from ftplugin/python.vim during the FileType event, which
+-- aborted the rest of the FileType autocmds -- including the one that starts
+-- treesitter highlighting -- so Python buffers had no syntax highlighting.
+vim.g.loaded_python3_provider = 0
+
 -- [[ Setting options ]]
 -- See `:help vim.o`
 -- NOTE: You can change these options as you wish!
@@ -1148,7 +1156,14 @@ require('lazy').setup({
       require('nvim-treesitter').setup {}
 
       -- Parsers we always want available (async install; no-op if already present).
-      local ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'rust' }
+      -- On Nvim 0.12 parsers install to stdpath('data')/site, not the plugin dir, so
+      -- every parser must be listed here to survive a plugin update.
+      local ensure_installed = {
+        'asm', 'bash', 'c', 'cpp', 'css', 'csv', 'diff', 'git_config', 'gitignore', 'go',
+        'html', 'javascript', 'json', 'just', 'lua', 'luadoc', 'make', 'markdown',
+        'markdown_inline', 'php', 'powershell', 'proto', 'python', 'query', 'requirements',
+        'rust', 'ssh_config', 'toml', 'typst', 'vim', 'vimdoc', 'wgsl', 'yaml',
+      }
       require('nvim-treesitter').install(ensure_installed)
 
       -- On `main`, highlighting/indent are NOT modules you toggle in `opts` — you start

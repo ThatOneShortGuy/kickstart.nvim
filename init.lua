@@ -777,7 +777,10 @@ require('lazy').setup({
       --  - settings (table): Override the default settings passed when initializing the server.
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
       local servers = {
-        clangd = {},
+        clangd = {
+          -- Let clangd ask cross-compilers (e.g. ESP32's xtensa gcc) for their system headers
+          cmd = { 'clangd', '--query-driver=**/xtensa-esp*-elf-*' },
+        },
         -- gopls = {},
         -- pyright = {},
         -- pylsp = {
@@ -860,6 +863,15 @@ require('lazy').setup({
           end,
         },
       }
+
+      -- blink.cmp advertises insertReplaceSupport, so clangd answers completions with
+      -- {insert, replace} edits. arduino-language-server can only parse {range} edits
+      -- ("json: undefined required field range into lsp.TextEdit") and exits.
+      vim.lsp.config('arduino_language_server', {
+        capabilities = {
+          textDocument = { completion = { completionItem = { insertReplaceSupport = false } } },
+        },
+      })
 
       vim.lsp.config('intelephense', {
         on_init = function(client)
